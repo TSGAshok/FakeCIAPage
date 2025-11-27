@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE CHANNEL: CLASSIFIED OPERATIONS INTERFACE</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a more incognito and 'clunky' feel */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #080a0c; /* Even darker background */
+            color: #e0e6eb; /* Lighter gray text for contrast */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Prevent scrolling */
+        }
+        .main-wrapper {
+            background-color: #121417; /* Base dark panel color */
+            border: 2px solid #2a2e33; /* More pronounced border */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7); /* Deeper shadow */
+            max-width: 1200px; /* Wider for sidebars */
+            width: 98%;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 95vh; /* Take up more vertical space */
+        }
+
+        /* Header and Navbar */
+        .header-nav-area {
+            background-color: #1a1e22; /* Darker header/nav background */
+            border-bottom: 2px solid #2a2e33;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .header-content img {
+            border-radius: 6px; /* Slightly less rounded */
+            border: 1px solid #30363d;
+        }
+        .nav-bar {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .nav-bar .nav-item { /* Changed from a to nav-item div */
+            color: #8ab4f8; /* Subtle blue for links */
+            text-decoration: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.2s, color 0.2s;
+            cursor: pointer; /* Indicate clickability */
+        }
+        .nav-bar .nav-item:hover,
+        .nav-bar .nav-item.active { /* Active state for current page */
+            background-color: #2a2e33;
+            color: #ffffff;
+        }
+
+        /* Main Content Area (Sidebars + Dynamic Content) */
+        .content-area {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: 250px 1fr; /* Left Sidebar | Dynamic Content Wrapper */
+            gap: 1rem;
+            padding: 1rem;
+            overflow: hidden; /* Hide overflow for grid items */
+        }
+        @media (max-width: 1024px) {
+            .content-area {
+                grid-template-columns: 1fr; /* Stack sidebars on smaller screens */
+                grid-template-rows: auto 1fr;
+                overflow-y: auto; /* Allow scrolling for stacked content */
+            }
+            .sidebar {
+                height: auto; /* Allow sidebars to expand */
+            }
+        }
+
+        .sidebar {
+            background-color: #0d1117; /* Darker sidebar background */
+            border: 1px solid #2a2e33;
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-y: auto; /* Scrollable sidebars */
+            font-family: 'monospace', 'Courier New', Courier, monospace; /* Monospace for technical feel */
+            font-size: 0.8rem;
+            color: #90ee90; /* Neon green for sidebar text */
+        }
+        .sidebar h2 {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #388bfd; /* Blue for sidebar headings */
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px dashed #2a2e33;
+            padding-bottom: 0.5rem;
+        }
+        .sidebar-section {
+            margin-bottom: 1.25rem;
+        }
+        .sidebar-section p {
+            margin-bottom: 0.25rem;
+            line-height: 1.3;
+        }
+        .sidebar-section .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .status-green { background-color: #00ff00; }
+        .status-yellow { background-color: #ffff00; }
+        .status-red { background-color: #ff0000; }
+
+        /* Dynamic Content Wrapper Styling */
+        #dynamicContentWrapper {
+            display: flex; /* Use flexbox for internal layout */
+            gap: 1rem;
+            overflow: hidden; /* Hide overflow for dynamic content */
+        }
+        /* When dynamic content needs a right sidebar, it will use a grid */
+        .dynamic-content-grid {
+            display: grid;
+            grid-template-columns: 1fr 250px; /* Chat/Main Content | Right Sidebar */
+            gap: 1rem;
+            flex-grow: 1; /* Allow it to take available space */
+            overflow: hidden;
+        }
+
+        .chat-main {
+            display: flex;
+            flex-direction: column;
+            background-color: #161b22; /* Slightly lighter dark background for the chat box */
+            border: 1px solid #30363d; /* Subtle border */
+            border-radius: 8px;
+            overflow: hidden;
+            flex-grow: 1; /* Allow chat to grow within its container */
+        }
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto; /* Scrollable messages */
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .message-bubble {
+            max-width: 85%; /* Slightly wider bubbles */
+            padding: 0.75rem 1rem;
+            border-radius: 8px; /* Slightly less rounded */
+            word-wrap: break-word;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .incoming {
+            background-color: #0a2e0a; /* Dark green for incoming */
+            align-self: flex-start;
+            color: #90ee90; /* Neon green text */
+            border: 1px solid #2d333b;
+        }
+        .outgoing {
+            background-color: #388bfd; /* Subtle blue for outgoing (prankster's message) */
+            align-self: flex-end;
+            color: #ffffff;
+            border: 1px solid #2670e6;
+        }
+        .chat-input-area {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid #30363d;
+            background-color: #21262d; /* Darker input area */
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+        .chat-input-area input {
+            flex-grow: 1;
+            background-color: #0d1117; /* Even darker input field */
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            color: #c9d1d9;
+            outline: none;
+            transition: border-color 0.2s;
+            font-size: 0.9rem;
+        }
+        .chat-input-area input:focus {
+            border-color: #388bfd; /* Blue border on focus */
+        }
+        .chat-input-area button {
+            background-color: #388bfd; /* Blue button */
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 6px;
+            margin-left: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        .chat-input-area button:hover {
+            background-color: #2670e6; /* Darker blue on hover */
+        }
+        /* Loading indicator styles */
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            margin-top: 0.5rem;
+        }
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            background-color: #90ee90; /* Green dots */
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Message box for alerts */
+        .message-box-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); /* Darker overlay */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s ease-in-out;
+        }
+        .message-box-overlay.show {
+            visibility: visible;
+            opacity: 1;
+        }
+        .message-box-content {
+            background-color: #121417;
+            border: 2px solid #388bfd; /* Blue border for alerts */
+            border-radius: 10px;
+            padding: 2.5rem;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            color: #e0e6eb;
+        }
+        .message-box-content h3 {
+            font-size: 1.75rem;
+            margin-bottom: 1.25rem;
+            color: #90ee90; /* Green for alert title */
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .message-box-content p {
+            margin-bottom: 1.75rem;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+        .message-box-content button {
+            background-color: #388bfd;
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        .message-box-content button:hover {
+            background-color: #2670e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="header-nav-area">
+            <div class="header-content">
+                <!-- USA Emblem Placeholder -->
+                <img src="./cialogo.png" alt="USA Emblem" class="w-20 h-20">
+                <h1 class="text-4xl font-extrabold text-[#90ee90] tracking-wider">SECURE COMMS: OPS-NET</h1>
+                <span class="text-sm text-gray-400 ml-auto">PROTOCOL: DELTA-7.1 | STATUS: ONLINE</span>
+            </div>
+            <nav class="nav-bar">
+                <div class="nav-item active" data-page="secure-comms">Secure Comms</div>
+                <div class="nav-item" data-page="binary-comms">Binary Comms</div>
+                <div class="nav-item" data-page="dashboard">Dashboard</div>
+                <div class="nav-item" data-page="intel-feeds">Intel Feeds</div>
+                <div class="nav-item" data-page="agent-roster">Agent Roster</div>
+                <div class="nav-item" data-page="mission-logs">Mission Logs</div>
+                <div class="nav-item" data-page="secure-upload">Secure Upload</div>
+                <div class="nav-item" data-page="system-diagnostics">System Diagnostics</div>
+            </nav>
+        </div>
+
+        <div class="content-area">
+            <!-- Left Sidebar (static) -->
+            <div class="sidebar left-sidebar">
+                <div class="sidebar-section">
+                    <h2>Encryption Protocols</h2>
+                    <p>AES-256-GCM (Active)</p>
+                    <p>ECC-P384 (Handshake)</p>
+                    <p>Quantum-Resistant (Pending)</p>
+                    <p>--</p>
+                    <p>Key Rotation: <span class="status-indicator status-green"></span>00:01:23</p>
+                    <p>Cipher Suite: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384</p>
+                </div>
+                <div class="sidebar-section">
+                    <h2>Live Data Stream</h2>
+                    <p><span class="status-indicator status-green"></span>[08:02:01] PING: 10.1.2.3 - OK</p>
+                    <p><span class="status-indicator status-green"></span>[08:02:02] DATA_TX: 128kb/s</p>
+                    <p><span class="status-indicator status-yellow"></span>[08:02:03] WARNING: Latency Spike (0.02s)</p>
+                    <p><span class="status-indicator status-green"></span>[08:02:04] AUTH_REQ: Agent-77 - GRANTED</p>
+                    <p><span class="status-indicator status-red"></span>[08:02:05] ALERT: Unauthorized Probe Detected (IP: 192.168.1.100)</p>
+                </div>
+                <div class="sidebar-section">
+                    <h2>System Logs</h2>
+                    <p>[LOG-001] Initializing secure kernel...</p>
+                    <p>[LOG-002] Loading module 'COMMS_SECURE_V3.1'...</p>
+                    <p>[LOG-003] Establishing handshake with remote server...</p>
+                    <p>[LOG-004] Syncing cryptographic hashes...</p>
+                    <p>[LOG-005] All systems operational. Awaiting input.</p>
+                </div>
+            </div>
+
+            <!-- Dynamic Content Wrapper -->
+            <div id="dynamicContentWrapper" class="dynamic-content-wrapper">
+                <!-- Default content (Secure Comms Chat) will be loaded here by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Message Box -->
+    <div id="messageBoxOverlay" class="message-box-overlay">
+        <div class="message-box-content">
+            <h3 id="messageBoxTitle"></h3>
+            <p id="messageBoxText"></p>
+            <button id="messageBoxClose">ACKNOWLEDGE</button>
+        </div>
+    </div>
+
+    <script>
+        // Global references for chat elements (will be reassigned when secure-comms page is loaded)
+        let chatMessages = null;
+        let messageInput = null;
+        let sendMessageButton = null;
+
+        const messageBoxOverlay = document.getElementById('messageBoxOverlay');
+        const messageBoxTitle = document.getElementById('messageBoxTitle');
+        const messageBoxText = document.getElementById('messageBoxText');
+        const messageBoxClose = document.getElementById('messageBoxClose');
+        const dynamicContentWrapper = document.getElementById('dynamicContentWrapper');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        // Pre-defined secret messages for the prank
+        const secretMessages = [
+            "[[INTEL]] Intel suggests a new target has emerged in Sector 7G. Awaiting your analysis. OVER.",
+            "[[OPS]] Operation 'Eagle Eye' is proceeding as planned. Satellite feed shows anomalies. ADVISE.",
+            "[[COMMS]] Confirm receipt of package 'Valhalla'. Contents are secure. PROTOCOL_COMPLETE.",
+            "[[EXTRACT]] The asset has been extracted. No casualties reported. MISSION_SUCCESS.",
+            "[[SENSOR]] We've detected unusual energy signatures near the designated coordinates. INVESTIGATE_IMMEDIATELY.",
+            "[[ADMIN]] Report on 'Project Nightingale' is overdue. Provide an update ASAP. URGENT.",
+            "[[DECRYPT]] The decoded message confirms the rendezvous point. Prepare for insertion. STANDBY.",
+            "[[ALERT]] Be advised: unknown entity detected on secure network. Maintain silence. THREAT_LEVEL_INCREASED.",
+            "[[LOGISTICS]] The package is en route. ETA 0300 Zulu. CONFIRM_RECEIPT.",
+            "[[DIRECTIVE]] Mission parameters updated. Refer to encrypted brief for new objectives. EXECUTE_AS_PLANNED.",
+            "[[SURVEILLANCE]] The subject's last known location was a coffee shop in downtown. Surveillance is active. CONTINUE_MONITORING."
+        ];
+
+        let messageIndex = 0;
+        let isTyping = false; // To prevent multiple messages from appearing at once
+        let messageInterval = null; // To clear and restart message simulation
+
+        // --- Helper functions for binary conversion ---
+        function textToBinary(text) {
+            return text.split('').map(char => {
+                return char.charCodeAt(0).toString(2).padStart(8, '0');
+            }).join(' ');
+        }
+
+        function binaryToText(binary) {
+            return binary.split(' ').map(bin => {
+                return String.fromCharCode(parseInt(bin, 2));
+            }).join('');
+        }
+
+        const binarySecretMessages = [
+            textToBinary("[[SYS]] 010010010110111001101001011101000110100101100001011101000110100101101110011001110010000001000010011010010110111001100001011100100111100100100000010000110110111101101101011011010111001100101110"), // [[SYS]] Initiating Binary Comms.
+            textToBinary("[[DATA]] 01010010011001010110001101100101011010010111011001100101011001000010000001110011011001010111000101110101011001010110111001100011011001010010000000110001001100000011000100110101001100000011001100101110"), // [[DATA]] Received sequence 101503.
+            textToBinary("[[ENC]] 01000001011011100110111101101101011000010110110001111001001000000110010001100101011101000110010101100011011101000110010101100100001000000110100101101110001000000110001101101001011100000110100001100101011100100010000001110011011101000111001001100101011000010110110100101110"), // [[ENC]] Anomaly detected in cipher stream.
+            textToBinary("[[AUTH]] 01010110011001010111001001101001011001100111100101101001011011100110011100100000011000110111001001100101011001000110010101101110011101000110100101100001011011000111001100101110"), // [[AUTH]] Verifying credentials.
+            textToBinary("[[ALERT]] 010101010110111001101011011011100110111101110111011011100010000001110000011100100110111101110100011011110110001101101111011011000010000001100010011100100110010101100001011000110110100000101110"), // [[ALERT]] Unknown protocol breach.
+            textToBinary("[[LOG]] 0100010001100001011101000110000100100000011001100110110001101111011101110010000001100001011011100110000101101100011110010111001101101001011100110010000001100011011011110110110101110000011011000110010101110100011001010110010000101110"), // [[LOG]] Data flow analysis completed.
+        ];
+
+
+        // --- Page Content Definitions ---
+        const pageContent = {
+            'secure-comms': `
+                <div class="chat-main">
+                    <div id="chatMessages" class="chat-messages">
+                        <!-- Initial messages -->
+                        <div class="message-bubble incoming">[[SYSTEM]] Establishing secure channel...</div>
+                        <div class="message-bubble incoming">[[SYSTEM]] Channel encrypted. Agent status: Online.</div>
+                        <div class="message-bubble incoming">[[COMMS]] Awaiting directive.</div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="messageInput" placeholder=">_ ENTER_CLASSIFIED_TRANSMISSION_CODE..." class="flex-grow">
+                        <button id="sendMessage">TRANSMIT_SECURE</button>
+                    </div>
+                </div>
+            `,
+            'binary-comms': `
+                <div class="chat-main">
+                    <div id="chatMessages" class="chat-messages" style="font-size: 0.75rem;">
+                        <!-- Initial binary messages -->
+                        <div class="message-bubble incoming">01001001 01101110 01101001 01110100 01101001 01100001 01110100 01101001 01101110 01100111 00100000 01000010 01101001 01101110 01100001 01110010 01111001 00100000 01000011 01101111 01101101 01101101 01110011 00101110</div>
+                        <div class="message-bubble incoming">01000011 01101000 01100001 01101110 01101110 01100101 01101100 00100000 01110011 01110100 01100001 01100010 01101001 01101100 01101001 01111010 01100101 01100100 00101110</div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="messageInput" placeholder=">_ ENTER_TEXT_FOR_BINARY_ENCODING..." class="flex-grow">
+                        <button id="sendMessage">ENCODE_TRANSMIT</button>
+                    </div>
+                </div>
+            `,
+            'dashboard': `
+                <div class="chat-main">
+                    <div class="p-4 text-sm font-mono text-[#90ee90] overflow-y-auto h-full">
+                        <h2 class="text-xl font-bold text-[#388bfd] mb-4 uppercase tracking-wider border-b border-dashed border-[#2a2e33] pb-2">Operational Dashboard</h2>
+                        <p>STATUS_OVERVIEW: <span class="status-indicator status-green"></span>ALL SYSTEMS OPTIMAL</p>
+                        <p>THREAT_ASSESSMENT: <span class="status-indicator status-green"></span>LEVEL GREEN (LOW)</p>
+                        <p>ACTIVE_OPERATIONS: 14 (SECURE)</p>
+                        <p>PENDING_DIRECTIVES: 3</p>
+                        <p>LAST_SECURE_BOOT: 2025-08-03 12:00:00 UTC</p>
+                        <p class="mt-4">NETWORK_TRAFFIC_IN: 1.2 TB/hr</p>
+                        <p>NETWORK_TRAFFIC_OUT: 0.8 TB/hr</p>
+                        <p>ENCRYPTION_LOAD: 78%</p>
+                        <p class="mt-4">CPU_UTILIZATION: 12%</p>
+                        <p>MEMORY_USAGE: 34%</p>
+                        <p>STORAGE_AVAIL: 89%</p>
+                        <p class="mt-4 text-[#8ab4f8]">For detailed diagnostics, navigate to 'System Diagnostics' tab.</p>
+                        <p class="mt-4">CURRENT_TIME: ${new Date().toUTCString()}</p>
+                        <p>SYSTEM_UPTIME: 147 days, 08 hours, 32 minutes</p>
+                        <p>SECURITY_PATCH_LEVEL: 2025-07-30-ALPHA</p>
+                        <p>GEOSPATIAL_COORDINATES: CLASSIFIED</p>
+                        <p>AGENT_PRESENCE_INDICATOR: HIGH</p>
+                        <p class="mt-4 text-[#8ab4f8]">Access restricted to Level 4 clearance and above.</p>
+                    </div>
+                </div>
+            `,
+            'intel-feeds': `
+                <div class="dynamic-content-grid">
+                    <div class="chat-main">
+                        <div class="p-4 text-sm font-mono text-[#90ee90] overflow-y-auto h-full">
+                            <h2 class="text-xl font-bold text-[#388bfd] mb-4 uppercase tracking-wider border-b border-dashed border-[#2a2e33] pb-2">Intel Feeds: Classified Reports</h2>
+                            <div class="mb-4">
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectIntel('report1')">[REPORT-001] Subject: Project Chimera - Status: Active</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectIntel('report2')">[REPORT-002] Anomaly: Sector Gamma - Status: Investigating</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectIntel('report3')">[REPORT-003] Threat: APT-X - Status: Contained</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectIntel('report4')">[REPORT-004] Operation: Deep Dive - Status: Completed</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectIntel('report5')">[REPORT-005] Source: "Whisper" - Status: Verified</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectIntel('report6')">[REPORT-006] Target: "Kraken" - Status: Monitored</p>
+                            </div>
+                            <p>Select a report for detailed analysis.</p>
+                        </div>
+                    </div>
+                    <div class="sidebar right-sidebar">
+                        <div class="sidebar-section">
+                            <h2>Selected Intel Details</h2>
+                            <div id="intelDetails">
+                                <p>No report selected.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            'agent-roster': `
+                <div class="dynamic-content-grid">
+                    <div class="chat-main">
+                        <div class="p-4 text-sm font-mono text-[#90ee90] overflow-y-auto h-full">
+                            <h2 class="text-xl font-bold text-[#388bfd] mb-4 uppercase tracking-wider border-b border-dashed border-[#2a2e33] pb-2">Agent Roster: Active Personnel</h2>
+                            <div class="mb-4">
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectAgent('agentA')">AGENT: NIGHTHAWK (ID: 77)</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectAgent('agentB')">AGENT: GHOST (ID: 101)</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectAgent('agentC')">AGENT: SHADOW (ID: 009)</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectAgent('agentD')">AGENT: VIPER (ID: 212)</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectAgent('agentE')">AGENT: ECHO (ID: 303)</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="selectAgent('agentF')">AGENT: PHANTOM (ID: 404)</p>
+                            </div>
+                            <p>Click on an agent for profile details.</p>
+                        </div>
+                    </div>
+                    <div class="sidebar right-sidebar">
+                        <div class="sidebar-section">
+                            <h2>Agent Profile</h2>
+                            <div id="agentProfile">
+                                <p>No agent selected.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            'mission-logs': `
+                <div class="chat-main">
+                    <div class="p-4 text-sm font-mono text-[#90ee90] overflow-y-auto h-full">
+                        <h2 class="text-xl font-bold text-[#388bfd] mb-4 uppercase tracking-wider border-b border-dashed border-[#2a2e33] pb-2">Mission Logs: Archival Data</h2>
+                        <div class="h-full overflow-y-auto">
+                            <p class="mb-2">[2025-07-28 09:15 UTC] MISSION_ID: ALPHA-7. Status: Completed. Objective: Data Retrieval. Outcome: Success. Notes: Minimal resistance encountered. Data integrity verified. <span class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="viewLogDetails('alpha7')">[VIEW_FULL_LOG]</span></p>
+                            <p class="mb-2">[2025-07-25 14:30 UTC] MISSION_ID: BRAVO-2. Status: Aborted. Objective: Target Neutralization. Outcome: Compromised. Notes: Asset compromised, immediate extraction initiated. Review required. <span class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="viewLogDetails('bravo2')">[VIEW_FULL_LOG]</span></p>
+                            <p class="mb-2">[2025-07-20 21:00 UTC] MISSION_ID: CHARLIE-9. Status: Ongoing. Objective: Surveillance & Recon. Outcome: Data accumulating. Notes: Monitoring high-value target. No unusual activity. <span class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="viewLogDetails('charlie9')">[VIEW_FULL_LOG]</span></p>
+                            <p class="mb-2">[2025-07-18 11:00 UTC] MISSION_ID: DELTA-5. Status: Completed. Objective: Secure Transport. Outcome: Success. Notes: Package delivered to secure facility. All protocols followed. <span class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="viewLogDetails('delta5')">[VIEW_FULL_LOG]</span></p>
+                            <p class="mb-2">[2025-07-15 06:00 UTC] MISSION_ID: ECHO-1. Status: Completed. Objective: Infiltration. Outcome: Success. Notes: Secure access gained, intel extracted. Clean exit. <span class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="viewLogDetails('echo1')">[VIEW_FULL_LOG]</span></p>
+                            <p class="mb-2">[2025-07-10 17:00 UTC] MISSION_ID: FOXTROT-3. Status: Completed. Objective: Counter-Intelligence. Outcome: Success. Notes: Disinformation campaign effective. Enemy assets confused. <span class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="viewLogDetails('foxtrot3')">[VIEW_FULL_LOG]</span></p>
+                            <p class="mb-2">[2025-07-05 08:00 UTC] MISSION_ID: GOLF-8. Status: Completed. Objective: Asset Protection. Outcome: Success. Notes: High-value asset secured from hostile elements. No breaches. <span class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="viewLogDetails('golf8')">[VIEW_FULL_LOG]</span></p>
+                            <p class="mb-2">[2025-07-01 19:00 UTC] MISSION_ID: HOTEL-4. Status: Completed. Objective: System Audit. Outcome: Success. Notes: All network vulnerabilities patched. System integrity at 100%. <span class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="viewLogDetails('hotel4')">[VIEW_FULL_LOG]</span></p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            'secure-upload': `
+                <div class="chat-main">
+                    <div class="p-4 text-sm font-mono text-[#90ee90] overflow-y-auto h-full">
+                        <h2 class="text-xl font-bold text-[#388bfd] mb-4 uppercase tracking-wider border-b border-dashed border-[#2a2e33] pb-2">Secure Data Upload Portal</h2>
+                        <p class="mb-4">Initiate encrypted file transfer to central repository.</p>
+                        <div class="mb-4">
+                            <label for="fileInput" class="block mb-2 text-[#8ab4f8]">SELECT_FILE_FOR_ENCRYPTION:</label>
+                            <input type="file" id="fileInput" class="block w-full text-sm text-gray-400
+                                file:mr-4 file:py-2 file:px-4
+                                file:rounded-md file:border-0
+                                file:text-sm file:font-semibold
+                                file:bg-[#388bfd] file:text-white
+                                hover:file:bg-[#2670e6] cursor-pointer">
+                        </div>
+                        <div class="mb-4">
+                            <label for="uploadNotes" class="block mb-2 text-[#8ab4f8]">CLASSIFIED_NOTES:</label>
+                            <textarea id="uploadNotes" rows="4" class="w-full p-2 rounded-md bg-[#0d1117] border border-[#30363d] text-[#c9d1d9] focus:border-[#388bfd] outline-none"></textarea>
+                        </div>
+                        <button id="uploadButton" class="bg-[#388bfd] text-white py-2 px-4 rounded-md font-semibold hover:bg-[#2670e6] transition-colors uppercase tracking-wider">INITIATE_UPLOAD_PROTOCOL</button>
+                        <p id="uploadStatus" class="mt-4 text-sm text-center"></p>
+                    </div>
+                </div>
+            `,
+            'system-diagnostics': `
+                <div class="dynamic-content-grid">
+                    <div class="chat-main">
+                        <div class="p-4 text-sm font-mono text-[#90ee90] overflow-y-auto h-full">
+                            <h2 class="text-xl font-bold text-[#388bfd] mb-4 uppercase tracking-wider border-b border-dashed border-[#2a2e33] pb-2">System Diagnostics: Real-time Analysis</h2>
+                            <div class="mb-4">
+                                <p>NETWORK_LATENCY: 12ms <span class="status-indicator status-green"></span></p>
+                                <p>SERVER_RESPONSE: 200 OK <span class="status-indicator status-green"></span></p>
+                                <p>DATABASE_INTEGRITY: 99.9% <span class="status-indicator status-green"></span></p>
+                                <p>FIREWALL_STATUS: ACTIVE <span class="status-indicator status-green"></span></p>
+                                <p>INTRUSION_DETECTION: IDLE <span class="status-indicator status-green"></span></p>
+                            </div>
+                            <div class="mb-4">
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="runDiagnostic('network')">RUN_NETWORK_DIAGNOSTIC</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="runDiagnostic('security')">RUN_SECURITY_SCAN</p>
+                                <p class="text-[#8ab4f8] cursor-pointer hover:underline" onclick="runDiagnostic('hardware')">RUN_HARDWARE_CHECK</p>
+                            </div>
+                            <p id="diagnosticOutput">Diagnostic output will appear here...</p>
+                        </div>
+                    </div>
+                    <div class="sidebar right-sidebar">
+                        <div class="sidebar-section">
+                            <h2>Component Status</h2>
+                            <div id="componentStatus">
+                                <p>CPU: <span class="status-indicator status-green"></span>78%</p>
+                                <p>RAM: <span class="status-indicator status-green"></span>65%</p>
+                                <p>SSD: <span class="status-indicator status-green"></span>45%</p>
+                                <p>GPU: <span class="status-indicator status-green"></span>30%</p>
+                                <p class="mt-4">NETWORK_ADAPTER: <span class="status-indicator status-green"></span>ONLINE</p>
+                                <p>POWER_SUPPLY: <span class="status-indicator status-green"></span>STABLE</p>
+                                <p>COOLING_SYSTEM: <span class="status-indicator status-green"></span>NOMINAL</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        // Details for dynamic content in sidebars
+        const intelReportDetails = {
+            'report1': `
+                <p><strong>REPORT-001: Project Chimera</strong></p>
+                <p><strong>Status:</strong> <span class="status-indicator status-green"></span>Active</p>
+                <p><strong>Objective:</strong> Advanced Bio-Weapon Neutralization</p>
+                <p><strong>Last Update:</strong> 2025-08-03 12:30 UTC</p>
+                <p><strong>Analyst:</strong> Agent X</p>
+                <p><strong>Priority:</strong> CRITICAL</p>
+                <p class="mt-2">Details: Anomalous biological signatures detected in target zone. Containment protocols initiated. Further data required for full threat assessment. High-risk operation.</p>
+            `,
+            'report2': `
+                <p><strong>REPORT-002: Anomaly: Sector Gamma</strong></p>
+                <p><strong>Status:</strong> <span class="status-indicator status-yellow"></span>Investigating</p>
+                <p><strong>Objective:</strong> Unidentified Energy Source Tracing</p>
+                <p><strong>Last Update:</strong> 2025-08-03 10:15 UTC</p>
+                <p><strong>Analyst:</strong> Agent Y</p>
+                <p><strong>Priority:</strong> HIGH</p>
+                <p class="mt-2">Details: Repeated energy spikes from uncharted coordinates. Origin unknown. Drone reconnaissance deployed. Avoid direct contact. Potential non-terrestrial origin.</p>
+            `,
+            'report3': `
+                <p><strong>REPORT-003: Threat: APT-X</strong></p>
+                <p><strong>Status:</strong> <span class="status-indicator status-green"></span>Contained</p>
+                <p><strong>Objective:</strong> Cyber Espionage Network Dismantlement</p>
+                <p><strong>Last Update:</strong> 2025-08-02 23:00 UTC</p>
+                <p><strong>Analyst:</strong> Agent Z</p>
+                <p><strong>Priority:</strong> MEDIUM</p>
+                <p class="mt-2">Details: Advanced Persistent Threat group identified and neutralized. Data exfiltration prevented. Network integrity restored. Post-mortem analysis ongoing. Origin traced to rogue state actor.</p>
+            `,
+            'report4': `
+                <p><strong>REPORT-004: Operation: Deep Dive</strong></p>
+                <p><strong>Status:</strong> <span class="status-indicator status-green"></span>Completed</p>
+                <p><strong>Objective:</strong> Submarine Cable Interception</p>
+                <p><strong>Last Update:</strong> 2025-08-01 05:00 UTC</p>
+                <p><strong>Analyst:</strong> Agent A</p>
+                <p><strong>Priority:</strong> LOW</p>
+                <p class="mt-2">Details: Successful tap on target submarine communication cable. Data stream acquired. No detection. Mission debrief scheduled. Data analysis pending.</p>
+            `,
+            'report5': `
+                <p><strong>REPORT-005: Source: "Whisper"</strong></p>
+                <p><strong>Status:</strong> <span class="status-indicator status-green"></span>Verified</p>
+                <p><strong>Objective:</strong> Asset Validation & Information Acquisition</p>
+                <p><strong>Last Update:</strong> 2025-08-03 09:00 UTC</p>
+                <p><strong>Analyst:</strong> Agent B</p>
+                <p><strong>Priority:</strong> MEDIUM</p>
+                <p class="mt-2">Details: New intelligence source "Whisper" has provided actionable data regarding hostile network movements. Credibility established. Maintain contact, high value.</p>
+            `,
+            'report6': `
+                <p><strong>REPORT-006: Target: "Kraken"</strong></p>
+                <p><strong>Status:</strong> <span class="status-indicator status-red"></span>Monitored (High Risk)</p>
+                <p><strong>Objective:</strong> High-Value Target Tracking</p>
+                <p><strong>Last Update:</strong> 2025-08-03 11:45 UTC</p>
+                <p><strong>Analyst:</strong> Agent C</p>
+                <p><strong>Priority:</strong> EXTREME</p>
+                <p class="mt-2">Details: "Kraken" has initiated unscheduled movements. Increased activity detected across all known aliases. Prepare for immediate response protocols. Do not engage without direct order.</p>
+            `
+        };
+
+        const agentProfiles = {
+            'agentA': `
+                <p><strong>AGENT: NIGHTHAWK</strong></p>
+                <p><strong>ID:</strong> 77</p>
+                <p><strong>Specialization:</strong> Covert Infiltration, Data Extraction</p>
+                <p><strong>Status:</strong> <span class="status-indicator status-green"></span>DEPLOYED</p>
+                <p><strong>Last Known Op:</strong> OP-NIGHTFALL (2025-07-29)</p>
+                <p><strong>Clearance Level:</strong> TOP SECRET / SCI</p>
+                <p class="mt-2">Bio: Highly skilled in stealth operations and digital forensics. Adaptable to hostile environments. Commendations: 3. Known for zero-trace entry/exit. Requires minimal support.</p>
+            `,
+            'agentB': `
+                <p><strong>AGENT: GHOST</strong></p>
+                <p><strong>ID:</strong> 101</p>
+                <p><strong>Specialization:</strong> Electronic Warfare, Counter-Surveillance</p>
+                <p><strong>Status:</strong> <span class="status-indicator status-green"></span>ACTIVE</p>
+                <p><strong>Last Known Op:</strong> OP-SHADOW_WALK (2025-07-26)</p>
+                <p><strong>Clearance Level:</strong> TOP SECRET / SCI</p>
+                <p class="mt-2">Bio: Master of electronic countermeasures. Capable of disabling sophisticated surveillance systems. Record: Untraceable. Expertise in signal jamming and decryption. Highly independent.</p>
+            `,
+            'agentC': `
+                <p><strong>AGENT: SHADOW</strong></p>
+                <p><strong>ID:</strong> 009</p>
+                <p><strong>Specialization:</strong> Close Quarters Combat, Interrogation</p>
+                <p><strong>Status:</strong> <span class="status-indicator status-yellow"></span>STANDBY</p>
+                <p><strong>Last Known Op:</strong> OP-RED_HERRING (2025-07-21)</p>
+                <p><strong>Clearance Level:</strong> TOP SECRET</p>
+                <p class="mt-2">Bio: Elite operative with extensive combat training. Excels in high-pressure interrogation scenarios. Currently awaiting next assignment. Psych evaluation pending. Requires close monitoring.</p>
+            `,
+            'agentD': `
+                <p><strong>AGENT: VIPER</strong></p>
+                <p><strong>ID:</strong> 212</p>
+                <p><strong>Specialization:</strong> Tactical Reconnaissance, Sniper Support</p>
+                <p><strong>Status:</strong> <span class="status-indicator status-green"></span>DEPLOYED</p>
+                <p><strong>Last Known Op:</strong> OP-DEEP_STRIKE (2025-07-19)</p>
+                <p><strong>Clearance Level:</strong> TOP SECRET / SCI</p>
+                <p class="mt-2">Bio: Unparalleled marksmanship and observation skills. Provides critical overwatch and intelligence from remote positions. Flawless record. Preferred for high-precision operations.</p>
+            `,
+            'agentE': `
+                <p><strong>AGENT: ECHO</strong></p>
+                <p><strong>ID:</strong> 303</p>
+                <p><strong>Specialization:</strong> Linguistic Analysis, Cultural Infiltration</p>
+                <p><strong>Status:</strong> <span class="status-indicator status-green"></span>ACTIVE</p>
+                <p><strong>Last Known Op:</strong> OP-SILENT_VOICE (2025-07-16)</p>
+                <p><strong>Clearance Level:</strong> TOP SECRET</p>
+                <p class="mt-2">Bio: Fluent in 12 languages, expert in socio-political dynamics. Invaluable for intelligence gathering in sensitive regions. Currently embedded. Requires secure comms only.</p>
+            `,
+            'agentF': `
+                <p><strong>AGENT: PHANTOM</strong></p>
+                <p><strong>ID:</strong> 404</p>
+                <p><strong>Specialization:</strong> Cyber Offensive Operations, Network Exploitation</p>
+                <p><strong>Status:</strong> <span class="status-indicator status-green"></span>DEPLOYED</p>
+                <p><strong>Last Known Op:</strong> OP-GHOST_NET (2025-07-11)</p>
+                <p><strong>Clearance Level:</strong> TOP SECRET / SCI</p>
+                <p class="mt-2">Bio: Master hacker with unparalleled ability to penetrate and exploit secure networks. Responsible for numerous successful digital incursions. Highly volatile, requires strict oversight.</p>
+            `
+        };
+
+        const diagnosticOutputs = {
+            'network': `
+                <p class="mt-2 text-[#90ee90]">INITIATING NETWORK DIAGNOSTIC...</p>
+                <p>--</p>
+                <p>[SCAN] DNS Resolution: OK</p>
+                <p>[SCAN] Gateway Connectivity: OK</p>
+                <p>[SCAN] Latency Check (Global): Average 85ms</p>
+                <p>[SCAN] Bandwidth Test (Up/Down): 1.5Gbps / 2.1Gbps</p>
+                <p>[SCAN] Packet Loss: 0%</p>
+                <p>--</p>
+                <p>NETWORK DIAGNOSTIC: <span class="status-indicator status-green"></span>COMPLETE. NO ANOMALIES DETECTED.</p>
+                <p class="mt-2">Detailed Report: All network segments report optimal performance. No signs of congestion or unauthorized traffic. Secure tunnel integrity verified.</p>
+            `,
+            'security': `
+                <p class="mt-2 text-[#90ee90]">INITIATING SYSTEM SECURITY SCAN...</p>
+                <p>--</p>
+                <p>[SCAN] Firewall Ruleset: OPTIMAL</p>
+                <p>[SCAN] Antivirus Definitions: UP-TO-DATE</p>
+                <p>[SCAN] Intrusion Prevention System: ACTIVE</p>
+                <p>[SCAN] Rootkit Detection: NEGATIVE</p>
+                <p>[SCAN] Malware Scan: CLEAN</p>
+                <p>--</p>
+                <p>SECURITY SCAN: <span class="status-indicator status-green"></span>COMPLETE. SYSTEM SECURE.</p>
+                <p class="mt-2">Detailed Report: All critical security modules are active and up-to-date. No vulnerabilities detected. Regular system hardening procedures are in effect.</p>
+            `,
+            'hardware': `
+                <p class="mt-2 text-[#90ee90]">INITIATING HARDWARE INTEGRITY CHECK...</p>
+                <p>--</p>
+                <p>[CHECK] CPU Temperature: 45°C (NOMINAL)</p>
+                <p>[CHECK] RAM Health: OK</p>
+                <p>[CHECK] Storage Drive S.M.A.R.T.: OK</p>
+                <p>[CHECK] Power Supply Output: STABLE</p>
+                <p>[CHECK] Fan RPM: OPTIMAL</p>
+                <p>--</p>
+                <p>HARDWARE CHECK: <span class="status-indicator status-green"></span>COMPLETE. ALL COMPONENTS FUNCTIONING.</p>
+                <p class="mt-2">Detailed Report: All physical components report within operational parameters. No signs of degradation or tampering. Redundant systems are online.</p>
+            `
+        };
+
+        const missionLogDetails = {
+            'alpha7': `
+                <p><strong>MISSION_ID: ALPHA-7</strong></p>
+                <p><strong>Status:</strong> Completed</p>
+                <p><strong>Objective:</strong> Data Retrieval from Hostile Network</p>
+                <p><strong>Date:</strong> 2025-07-28</p>
+                <p><strong>Agent(s):</strong> NIGHTHAWK</p>
+                <p class="mt-2">Full Log: Infiltration of target network 'Crimson Web' successful. Encrypted data packets intercepted and extracted. Minimal engagement with perimeter defenses. Exfiltration clean. Data integrity verified at 99.8%.</p>
+            `,
+            'bravo2': `
+                <p><strong>MISSION_ID: BRAVO-2</strong></p>
+                <p><strong>Status:</strong> Aborted (Compromised)</p>
+                <p><strong>Objective:</strong> Target Neutralization (High-Value Individual)</p>
+                <p><strong>Date:</strong> 2025-07-25</p>
+                <p><strong>Agent(s):</strong> SHADOW</p>
+                <p class="mt-2">Full Log: Target location compromised prior to agent arrival. Asset detected and engaged. Immediate extraction protocol initiated. Agent SHADOW sustained minor injuries. Mission failed. Post-operation review critical.</p>
+            `,
+            'charlie9': `
+                <p><strong>MISSION_ID: CHARLIE-9</strong></p>
+                <p><strong>Status:</strong> Ongoing</p>
+                <p><strong>Objective:</strong> Long-Term Surveillance & Reconnaissance</p>
+                <p><strong>Date:</strong> 2025-07-20 (Initiated)</p>
+                <p><strong>Agent(s):</strong> VIPER</p>
+                <p class="mt-2">Full Log: Continuous monitoring of target facility 'Project Obsidian'. Data accumulation ongoing. No unusual activity detected. Agent VIPER maintaining optimal position. Weekly reports required.</p>
+            `,
+            'delta5': `
+                <p><strong>MISSION_ID: DELTA-5</strong></p>
+                <p><strong>Status:</strong> Completed</p>
+                <p><strong>Objective:</strong> Secure Transport of Classified Material</p>
+                <p><strong>Date:</strong> 2025-07-18</p>
+                <p><strong>Agent(s):</strong> Multiple (Logistics Team)</p>
+                <p class="mt-2">Full Log: Package 'Prometheus' successfully transported from secure vault to designated facility. Route clear. All security protocols observed. No incidents reported. Material integrity confirmed.</p>
+            `,
+            'echo1': `
+                <p><strong>MISSION_ID: ECHO-1</strong></p>
+                <p><strong>Status:</strong> Completed</p>
+                <p><strong>Objective:</strong> Infiltration of Foreign Intelligence Network</p>
+                <p><strong>Date:</strong> 2025-07-15</p>
+                <p><strong>Agent(s):</strong> GHOST</p>
+                <p class="mt-2">Full Log: Agent GHOST successfully breached 'Hydra' network. Access gained to critical intelligence databases. Data extracted and exfiltrated without detection. Clean exit. Network remains unaware of breach.</p>
+            `,
+            'foxtrot3': `
+                <p><strong>MISSION_ID: FOXTROT-3</strong></p>
+                <p><strong>Status:</strong> Completed</p>
+                <p><strong>Objective:</strong> Counter-Intelligence Disinformation Campaign</p>
+                <p><strong>Date:</strong> 2025-07-10</p>
+                <p><strong>Agent(s):</strong> ECHO</p>
+                <p class="mt-2">Full Log: Disinformation campaign 'Operation Mirage' successfully deployed. Target intelligence agency has received falsified data, leading to misdirection. Enemy assets are confused. Objective achieved.</p>
+            `,
+            'golf8': `
+                <p><strong>MISSION_ID: GOLF-8</strong></p>
+                <p><strong>Status:</strong> Completed</p>
+                <p><strong>Objective:</strong> Asset Protection and Extraction</p>
+                <p><strong>Date:</strong> 2025-07-05</p>
+                <p><strong>Agent(s):</strong> NIGHTHAWK, VIPER</p>
+                <p class="mt-2">Full Log: High-value asset 'Phoenix' secured from hostile elements during exfiltration attempt. Agents engaged and neutralized threats. Asset safely extracted to secure location. No breaches. Exemplary coordination.</p>
+            `,
+            'hotel4': `
+                <p><strong>MISSION_ID: HOTEL-4</strong></p>
+                <p><strong>Status:</strong> Completed</p>
+                <p><strong>Objective:</strong> System Audit and Vulnerability Patching</p>
+                <p><strong>Date:</strong> 2025-07-01</p>
+                <p><strong>Agent(s):</strong> PHANTOM (Remote)</p>
+                <p class="mt-2">Full Log: Comprehensive audit of secure network infrastructure completed. Identified and patched 17 critical vulnerabilities. System integrity at 100%. All backdoors closed. Proactive defense measures implemented.</p>
+            `
+        };
+
+
+        // --- Message Box Functions ---
+        /**
+         * Displays a custom message box instead of alert().
+         * @param {string} title - The title of the message box.
+         * @param {string} message - The message content.
+         */
+        function showMessageBox(title, message) {
+            messageBoxTitle.textContent = title;
+            messageBoxText.innerHTML = message; // Use innerHTML for rich content
+            messageBoxOverlay.classList.add('show');
+        }
+
+        /**
+         * Hides the custom message box.
+         */
+        function hideMessageBox() {
+            messageBoxOverlay.classList.remove('show');
+        }
+
+        messageBoxClose.addEventListener('click', hideMessageBox);
+
+        // --- Chat Simulation Functions (general, adapted for page type) ---
+        /**
+         * Adds a message bubble to the chat interface.
+         * @param {string} text - The message content.
+         * @param {string} type - 'incoming' or 'outgoing'.
+         * @param {string} pageType - 'secure-comms' or 'binary-comms'
+         */
+        function addMessage(text, type, pageType) {
+            if (!chatMessages) return; // Ensure chatMessages element exists
+            const messageBubble = document.createElement('div');
+            messageBubble.classList.add('message-bubble', type);
+            // For binary comms, ensure font size is smaller for readability
+            if (pageType === 'binary-comms') {
+                messageBubble.style.fontSize = '0.7rem'; // Smaller font for binary strings
+                messageBubble.style.lineHeight = '1.1'; // Tighter line height
+            }
+            messageBubble.textContent = text;
+            chatMessages.appendChild(messageBubble);
+            // Scroll to the bottom of the chat
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        /**
+         * Simulates an incoming message with a typing indicator, adapted for page type.
+         * @param {string} pageType - 'secure-comms' or 'binary-comms'
+         */
+        function simulateIncomingMessage(pageType) {
+            if (!chatMessages || isTyping) return; // Ensure chatMessages exists and not already typing
+
+            isTyping = true;
+            const typingIndicator = document.createElement('div');
+            typingIndicator.classList.add('message-bubble', 'incoming', 'loading-dots');
+            typingIndicator.innerHTML = '<span></span><span></span><span></span>';
+            chatMessages.appendChild(typingIndicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            setTimeout(() => {
+                if (chatMessages && typingIndicator.parentNode === chatMessages) { // Check if still attached
+                    chatMessages.removeChild(typingIndicator); // Remove typing indicator
+                }
+                let message;
+                if (pageType === 'secure-comms') {
+                    message = secretMessages[messageIndex % secretMessages.length];
+                } else if (pageType === 'binary-comms') {
+                    message = binarySecretMessages[messageIndex % binarySecretMessages.length];
+                }
+                addMessage(message, 'incoming', pageType);
+                messageIndex++;
+                isTyping = false;
+            }, Math.random() * 2500 + 1500); // Simulate typing delay between 1.5 and 4 seconds
+        }
+
+        /**
+         * Attaches event listeners for the chat input and button, adapted for page type.
+         * @param {string} pageType - 'secure-comms' or 'binary-comms'
+         */
+        function attachChatListeners(pageType) {
+            chatMessages = document.getElementById('chatMessages');
+            messageInput = document.getElementById('messageInput');
+            sendMessageButton = document.getElementById('sendMessage');
+
+            if (messageInput && sendMessageButton) {
+                sendMessageButton.onclick = () => { // Use onclick to easily overwrite
+                    const messageText = messageInput.value.trim();
+                    if (messageText) {
+                        if (pageType === 'secure-comms') {
+                            addMessage(messageText, 'outgoing', pageType);
+                            showMessageBox('TRANSMISSION ACKNOWLEDGED', 'Message encrypted, routed through secure nodes, and transmitted. Awaiting further instruction. DO NOT DISCLOSE.');
+                        } else if (pageType === 'binary-comms') {
+                            const binaryMessage = textToBinary(messageText);
+                            addMessage(binaryMessage, 'outgoing', pageType);
+                            showMessageBox('BINARY TRANSMISSION STATUS', `Your message has been encoded to binary and transmitted:<br><br><strong>${binaryMessage}</strong><br><br>Awaiting binary response.`);
+                        }
+                        messageInput.value = ''; // Clear input field
+                    } else {
+                        showMessageBox('ERROR: PROTOCOL VIOLATION', 'Input field empty. Please enter a valid classified message to transmit. FAILURE TO COMPLY WILL RESULT IN IMMEDIATE TERMINATION OF SECURE CHANNEL.');
+                    }
+                };
+
+                messageInput.onkeypress = (event) => { // Use onkeypress to easily overwrite
+                    if (event.key === 'Enter') {
+                        sendMessageButton.click();
+                    }
+                };
+
+                // Start message simulation only when chat is active
+                if (messageInterval) clearInterval(messageInterval); // Clear any existing interval
+                messageInterval = setInterval(() => simulateIncomingMessage(pageType), 7000); // New message every 7 seconds
+                setTimeout(() => simulateIncomingMessage(pageType), 2000); // Initial message after a short delay
+            } else {
+                // If chat elements are not present, clear any chat interval
+                if (messageInterval) clearInterval(messageInterval);
+                messageInterval = null;
+            }
+        }
+
+        // --- Dynamic Page Loading Functions ---
+        /**
+         * Loads content for a given page name into the dynamicContentWrapper.
+         * @param {string} pageName - The key for the page content.
+         */
+        function loadPage(pageName) {
+            // Clear existing chat interval if switching away from any comms page
+            if (messageInterval) {
+                clearInterval(messageInterval);
+                messageInterval = null;
+            }
+
+            dynamicContentWrapper.innerHTML = pageContent[pageName] || `<div class="p-4 text-red-500 font-mono">ERROR: PAGE_NOT_FOUND - PROTOCOL_BREACH_IMMINENT</div>`;
+
+            // Re-attach chat listeners if a comms page was loaded
+            if (pageName === 'secure-comms' || pageName === 'binary-comms') {
+                attachChatListeners(pageName);
+            }
+
+            // Handle specific page interactive elements
+            if (pageName === 'secure-upload') {
+                const uploadButton = document.getElementById('uploadButton');
+                const fileInput = document.getElementById('fileInput');
+                const uploadNotes = document.getElementById('uploadNotes'); // Get notes textarea
+                const uploadStatus = document.getElementById('uploadStatus');
+                if (uploadButton) {
+                    uploadButton.onclick = () => {
+                        if (fileInput.files.length > 0) {
+                            const fileName = fileInput.files[0].name;
+                            const notes = uploadNotes.value.trim();
+                            let uploadMessage = `File "${fileName}" is being encrypted and transmitted.`;
+                            if (notes) {
+                                uploadMessage += `<br>Notes: "${notes}"`;
+                            }
+                            uploadMessage += `<br><br>DO NOT DISCONNECT.`;
+
+                            showMessageBox('UPLOAD PROTOCOL INITIATED', uploadMessage);
+                            uploadStatus.textContent = `STATUS: Processing ${fileName}...`;
+                            setTimeout(() => {
+                                uploadStatus.textContent = 'STATUS: File uploaded. Hash verified. Channel cleared.';
+                            }, 3000); // Simulate upload time
+                        } else {
+                            showMessageBox('UPLOAD ERROR', 'No file selected for upload. Please select a file to proceed.');
+                        }
+                    };
+                }
+            }
+        }
+
+        // --- Functions for Right Sidebar Content (called via onclick in HTML) ---
+        window.selectIntel = function(reportId) {
+            const intelDetailsDiv = document.getElementById('intelDetails');
+            if (intelDetailsDiv) {
+                intelDetailsDiv.innerHTML = intelReportDetails[reportId] || '<p>Report details unavailable.</p>';
+            }
+        };
+
+        window.selectAgent = function(agentId) {
+            const agentProfileDiv = document.getElementById('agentProfile');
+            if (agentProfileDiv) {
+                agentProfileDiv.innerHTML = agentProfiles[agentId] || '<p>Agent profile unavailable.</p>';
+            }
+        };
+
+        window.runDiagnostic = function(diagnosticType) {
+            const diagnosticOutputDiv = document.getElementById('diagnosticOutput');
+            if (diagnosticOutputDiv) {
+                diagnosticOutputDiv.innerHTML = `<p class="mt-2 text-[#8ab4f8]">RUNNING ${diagnosticType.toUpperCase()}_DIAGNOSTIC...</p>`;
+                setTimeout(() => {
+                    diagnosticOutputDiv.innerHTML = diagnosticOutputs[diagnosticType] || '<p>Diagnostic failed. Contact administrator.</p>';
+                }, 2000); // Simulate diagnostic run time
+            }
+        };
+
+        window.viewLogDetails = function(logId) {
+            showMessageBox('MISSION LOG: FULL TRANSCRIPT', missionLogDetails[logId] || 'Log details unavailable. Access restricted.');
+        };
+
+        // --- Navbar Event Listeners ---
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // Remove 'active' class from all nav items
+                navItems.forEach(nav => nav.classList.remove('active'));
+                // Add 'active' class to the clicked item
+                item.classList.add('active');
+
+                const pageName = item.dataset.page;
+                loadPage(pageName);
+            });
+        });
+
+        // Load the default page (Secure Comms) on initial page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPage('secure-comms');
+        });
+    </script>
+</body>
+</html>
